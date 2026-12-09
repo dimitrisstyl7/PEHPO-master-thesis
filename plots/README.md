@@ -15,8 +15,6 @@ plots/<YYYYMMDD_HHMMSS>/
 ├── fig_a_convergence.pdf
 ├── fig_b_hyperparameter_evolution.png
 ├── fig_b_hyperparameter_evolution.pdf
-├── fig_c_final_population.png
-├── fig_c_final_population.pdf
 ├── fig_d_hyperparameter_vs_fitness.png
 └── fig_d_hyperparameter_vs_fitness.pdf
 ```
@@ -57,17 +55,7 @@ Purpose: show how each search-space gene changes across generations.
   Tightening dots indicate population convergence; movement in the best-individual
   line shows how selected hyperparameters change with fitness.
 
-## Figure C: Final population
-
-Purpose: summarize fitness and gene values in the last recorded generation.
-
-- **Axes:** one histogram per fitness value and search-space gene. The x-axis is
-  the value; the y-axis is the number of individuals.
-- **Colors and markers:** bars use translucent blue. No point markers are used.
-- **Interpretation:** narrow distributions indicate similar final candidates;
-  broad distributions indicate remaining diversity.
-
-## Figure D: Hyperparameter versus fitness
+## Figure C: Hyperparameter versus fitness
 
 Purpose: relate each gene to fitness across all unique observed individuals.
 

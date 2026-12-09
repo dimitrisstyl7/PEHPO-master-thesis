@@ -7,9 +7,7 @@ from tempfile import TemporaryDirectory
 from evolutionary.history import GenerationRecord, HistoryRecorder
 from evolutionary.individual import GeneDictionary, SearchSpaceEntry
 from visualization.plots import (
-    FIGURE_FILES,
     plot_convergence,
-    plot_final_population,
     plot_hyperparameter_evolution,
     plot_hyperparameter_vs_fitness,
     save_all,
@@ -78,12 +76,18 @@ class PlotTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             run_dir = Path(directory) / "run"
             save_all(make_single_generation_history(), run_dir)
-
-            for file_stem in FIGURE_FILES.values():
-                for extension in ("png", "pdf"):
-                    output_path = run_dir / f"{file_stem}.{extension}"
-                    self.assertTrue(output_path.is_file())
-                    self.assertGreater(output_path.stat().st_size, 0)
+            expected_files = {
+                f"{stem}.{extension}"
+                for stem in (
+                    "fig_a_convergence",
+                    "fig_b_hyperparameter_evolution",
+                    "fig_d_hyperparameter_vs_fitness",
+                )
+                for extension in ("png", "pdf")
+            }
+            self.assertEqual({path.name for path in run_dir.iterdir()}, expected_files)
+            for name in expected_files:
+                self.assertGreater((run_dir / name).stat().st_size, 0)
 
     def test_single_generation_history_renders_without_stall_marker(self) -> None:
         """An initial-only history plots without inventing a stop marker."""
@@ -239,54 +243,5 @@ class PlotTests(unittest.TestCase):
             self.assertLess(
                 abs(summary_center - panel_center), 0.05 * panel_bounds.height
             )
-        finally:
-            figure.clear()
-
-    def test_final_population_keeps_fitness_separate_from_gene_named_fitness(
-        self,
-    ) -> None:
-        """A search-space gene named fitness does not replace objective values."""
-        search_space: dict[str, SearchSpaceEntry] = {
-            "fitness": {"min": 0.0, "max": 20.0, "type": float},
-        }
-        history = HistoryRecorder(
-            population_size=2,
-            generation_budget=0,
-            stall_limit=None,
-            search_space=search_space,
-        )
-        history(
-            GenerationRecord(
-                generation=0,
-                individuals=(
-                    ("individual-a", {"fitness": 10.0}, 0.2),
-                    ("individual-b", {"fitness": 20.0}, 0.8),
-                ),
-                elite_ids=(),
-                eta_c=2.0,
-                best_fitness=0.8,
-                seconds=0.25,
-            )
-        )
-
-        figure = plot_final_population(history)
-        try:
-            fitness_histogram, gene_histogram = figure.axes[:2]
-            fitness_range = (
-                min(patch.get_x() for patch in fitness_histogram.patches),
-                max(
-                    patch.get_x() + patch.get_width()
-                    for patch in fitness_histogram.patches
-                ),
-            )
-            gene_range = (
-                min(patch.get_x() for patch in gene_histogram.patches),
-                max(
-                    patch.get_x() + patch.get_width()
-                    for patch in gene_histogram.patches
-                ),
-            )
-            self.assertLess(fitness_range[1], 1.0)
-            self.assertGreater(gene_range[0], 9.0)
         finally:
             figure.clear()

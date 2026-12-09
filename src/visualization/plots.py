@@ -24,7 +24,6 @@ __pdoc__ = {
 FIGURE_FILES = {
     "convergence": "fig_a_convergence",
     "hyperparameter_evolution": "fig_b_hyperparameter_evolution",
-    "final_population": "fig_c_final_population",
     "hyperparameter_vs_fitness": "fig_d_hyperparameter_vs_fitness",
 }
 
@@ -265,50 +264,6 @@ def plot_hyperparameter_evolution(
     return figure
 
 
-def plot_final_population(history: HistoryRecorder) -> Figure:
-    """Create histograms for final-generation fitness and every gene.
-
-    Args:
-        history: Recorded run data with at least one generation.
-
-    Returns:
-        Figure rendered by Matplotlib's non-interactive Agg canvas.
-    """
-    records = _require_records(history)
-    gene_names = _gene_names(history)
-    final_individuals = records[-1].individuals
-    if not final_individuals:
-        raise ValueError(
-            f"Generation {records[-1].generation} contains no individuals."
-        )
-
-    panel_names = ["fitness", *gene_names]
-    columns = min(3, len(panel_names))
-    rows = math.ceil(len(panel_names) / columns)
-    figure, axes = _create_figure(rows, columns)
-    values_by_panel = [
-        [individual[2] for individual in final_individuals],
-        *[
-            [individual[1][gene_name] for individual in final_individuals]
-            for gene_name in gene_names
-        ],
-    ]
-
-    for axis, panel_name, values in zip(
-        axes[: len(panel_names)],
-        panel_names,
-        values_by_panel,
-        strict=True,
-    ):
-        axis.hist(values, bins="auto", color="tab:blue", alpha=0.8)
-        axis.set_title(panel_name)
-        axis.set_xlabel("Value")
-        axis.set_ylabel("Individuals")
-    for axis in axes[len(panel_names) :]:
-        axis.set_visible(False)
-    return figure
-
-
 def plot_hyperparameter_vs_fitness(
     history: HistoryRecorder,
     log_scale_genes: Collection[str] = (),
@@ -431,11 +386,6 @@ def save_all(
         plot_hyperparameter_evolution(history, log_scale_genes),
         output_dir,
         FIGURE_FILES["hyperparameter_evolution"],
-    )
-    _save_figure(
-        plot_final_population(history),
-        output_dir,
-        FIGURE_FILES["final_population"],
     )
     _save_figure(
         plot_hyperparameter_vs_fitness(history, log_scale_genes),
