@@ -156,6 +156,92 @@ class PlotTests(unittest.TestCase):
             evolution_figure.clear()
             scatter_figure.clear()
 
+    def test_scatter_displays_best_individual_from_all_generations(self) -> None:
+        """The summary and markers identify the highest-fitness observation."""
+        history = make_history(
+            [
+                make_record(
+                    0,
+                    (
+                        ("best", {"lr": 0.0123456789, "units": 8}, 0.95),
+                        ("other", {"lr": 0.02, "units": 12}, 0.8),
+                    ),
+                ),
+                make_record(
+                    1,
+                    (("later", {"lr": 0.03, "units": 16}, 0.9),),
+                ),
+            ]
+        )
+        figure = plot_hyperparameter_vs_fitness(history)
+        try:
+            summary_axis = figure.axes[2]
+            self.assertEqual(summary_axis.get_title(), "Best individual")
+            self.assertEqual(len(summary_axis.texts), 0)
+            cells = summary_axis.tables[0].get_celld()
+            self.assertEqual(
+                [
+                    (
+                        cells[row, 0].get_text().get_text(),
+                        cells[row, 1].get_text().get_text(),
+                    )
+                    for row in range(3)
+                ],
+                [("Fitness", "0.95"), ("lr", "0.0123456789"), ("units", "8")],
+            )
+            for axis, expected_gene in zip(
+                figure.axes[:2], (0.0123456789, 8), strict=True
+            ):
+                marker = axis.collections[1].get_offsets()[0]
+                self.assertEqual(tuple(marker), (expected_gene, 0.95))
+            figure.canvas.draw()
+        finally:
+            figure.clear()
+
+    def test_scatter_summary_uses_spare_panel(self) -> None:
+        """Five genes leave the bottom-right panel for the best summary."""
+        search_space: dict[str, SearchSpaceEntry] = {
+            f"gene_{index}": {"min": 0, "max": 10, "type": int} for index in range(5)
+        }
+        history = HistoryRecorder(
+            population_size=1,
+            generation_budget=0,
+            stall_limit=None,
+            search_space=search_space,
+        )
+        history(
+            make_record(
+                0,
+                (
+                    (
+                        "best",
+                        {name: index for index, name in enumerate(search_space)},
+                        0.9,
+                    ),
+                ),
+            )
+        )
+        figure = plot_hyperparameter_vs_fitness(history)
+        try:
+            self.assertEqual(figure.axes[5].get_title(), "Best individual")
+            self.assertEqual(len(figure.axes[5].tables), 1)
+            self.assertEqual(len(figure.axes), 7)  # Six panels plus the colorbar.
+            figure.canvas.draw()
+            renderer = figure.canvas.get_renderer()
+            summary_axis = figure.axes[5]
+            title_bounds = summary_axis.title.get_window_extent(renderer)
+            table_bounds = summary_axis.tables[0].get_window_extent(renderer)
+            self.assertGreaterEqual(title_bounds.y0, table_bounds.y1)
+            self.assertLess(title_bounds.y0 - table_bounds.y1, 15)
+            panel_bounds = summary_axis.get_window_extent(renderer)
+            summary_center = (title_bounds.y1 + table_bounds.y0) / 2
+            panel_center = (panel_bounds.y0 + panel_bounds.y1) / 2
+            self.assertLess(
+                abs(summary_center - panel_center), 0.05 * panel_bounds.height
+            )
+        finally:
+            figure.clear()
+
     def test_final_population_keeps_fitness_separate_from_gene_named_fitness(
         self,
     ) -> None:

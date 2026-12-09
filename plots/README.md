@@ -74,7 +74,8 @@ Purpose: relate each gene to fitness across all unique observed individuals.
 - **Axes:** one panel per gene, with gene value on x and fitness on y.
 - **Colors and markers:** point color uses the `viridis` scale for generation.
   A gold star with a black edge marks the highest-fitness individual. The colorbar
-  reports generation.
+  reports generation. A summary panel lists the best individual's fitness and
+  hyperparameter values.
 - **Scale and interpretation:** `lr` and `lambda_sparse` use a logarithmic x-axis.
   Color progression shows when candidates appeared; point clusters show gene
   ranges associated with similar fitness. Repeated IDs, including carried elites,

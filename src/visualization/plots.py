@@ -9,6 +9,7 @@ from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.cm import ScalarMappable
 from matplotlib.colors import Normalize
 from matplotlib.figure import Figure
+from matplotlib.transforms import Bbox
 
 from evolutionary.history import GenerationRecord, HistoryRecorder, IndividualSnapshot
 
@@ -312,7 +313,7 @@ def plot_hyperparameter_vs_fitness(
     history: HistoryRecorder,
     log_scale_genes: Collection[str] = (),
 ) -> Figure:
-    """Create gene-versus-fitness scatters for unique observed individuals.
+    """Create gene-versus-fitness scatters and summarize the best individual.
 
     Args:
         history: Recorded run data with at least one generation.
@@ -341,7 +342,7 @@ def plot_hyperparameter_vs_fitness(
         vmin=min(generations), vmax=max(max_generation, min(generations) + 1)
     )
     columns = min(3, len(gene_names))
-    rows = math.ceil(len(gene_names) / columns)
+    rows = math.ceil((len(gene_names) + 1) / columns)
     figure, axes = _create_figure(rows, columns)
     color_mappable = ScalarMappable(norm=norm, cmap="viridis")
 
@@ -370,7 +371,22 @@ def plot_hyperparameter_vs_fitness(
         axis.set_ylabel("Fitness")
         axis.legend()
 
-    for axis in axes[len(gene_names) :]:
+    summary_axis = axes[len(gene_names)]
+    summary_axis.set_axis_off()
+    summary_rows = [
+        ["Fitness", str(best_individual[2])],
+        *[[name, str(best_individual[1][name])] for name in gene_names],
+    ]
+    table_height = min(0.7, 0.11 * len(summary_rows))
+    table_top = (1 + table_height) / 2 - 0.035
+    summary_axis.set_title("Best individual", y=table_top, pad=3)
+    summary_axis.table(
+        cellText=summary_rows,
+        colWidths=[0.42, 0.58],
+        cellLoc="left",
+        bbox=Bbox.from_bounds(0.0, table_top - table_height, 1.0, table_height),
+    )
+    for axis in axes[len(gene_names) + 1 :]:
         axis.set_visible(False)
     figure.colorbar(color_mappable, ax=axes[: len(gene_names)], label="Generation")
     return figure
