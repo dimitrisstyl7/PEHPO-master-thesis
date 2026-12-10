@@ -33,7 +33,8 @@ runtime.
 
 - **Axes:** generation is the shared x-axis. Top panel shows best-so-far fitness,
   population mean, and population worst fitness. Shaded band shows population
-  minimum to maximum. Middle panel shows `eta_c`; bottom panel shows seconds.
+  minimum to maximum. Middle panel shows `eta_c`; bottom panel shows seconds per
+  generation, with total runtime (sum of generation times) in its legend.
 - **Colors and markers:** best-so-far is green, population mean is orange, and
   population worst is red. Circular markers identify measured generations.
   `eta_c` uses purple, runtime uses brown, and a dashed red vertical line marks

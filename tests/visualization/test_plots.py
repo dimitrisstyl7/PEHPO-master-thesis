@@ -101,6 +101,10 @@ class PlotTests(unittest.TestCase):
                 ["tab:green", "tab:orange", "tab:red"],
             )
             self.assertEqual(figure.axes[2].lines[0].get_color(), "tab:brown")
+            self.assertEqual(
+                figure.axes[2].lines[0].get_label(),
+                "Total runtime: 0s (1 generation)",
+            )
         finally:
             figure.clear()
 

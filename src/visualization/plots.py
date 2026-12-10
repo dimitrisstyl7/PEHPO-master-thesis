@@ -18,6 +18,7 @@ __pdoc__ = {
     "_require_records": True,
     "_gene_names": True,
     "_best_individual": True,
+    "_format_duration": True,
     "_save_figure": True,
 }
 
@@ -111,6 +112,23 @@ def _best_individual(record: GenerationRecord) -> IndividualSnapshot:
     return max(record.individuals, key=lambda individual: individual[2])
 
 
+def _format_duration(seconds: float) -> str:
+    """Format a duration as days, hours, minutes, and seconds.
+
+    Args:
+        seconds: Non-negative duration in seconds.
+
+    Returns:
+        Human-readable duration, omitting leading zero units.
+    """
+    days, remainder = divmod(round(seconds), 86400)
+    hours, remainder = divmod(remainder, 3600)
+    minutes, secs = divmod(remainder, 60)
+    parts = [(days, "d"), (hours, "h"), (minutes, "m")]
+    text = " ".join(f"{value}{unit}" for value, unit in parts if value)
+    return f"{text} {secs}s".strip()
+
+
 def plot_convergence(history: HistoryRecorder) -> Figure:
     """Create fitness, crossover-index, and runtime panels by generation.
 
@@ -170,12 +188,26 @@ def plot_convergence(history: HistoryRecorder) -> Figure:
     )
     axes[1].set_ylabel(r"$\eta_c$")
 
+    total_seconds = sum(record.seconds for record in records)
+    generation_count = len(records)
+    generation_noun = "generation" if generation_count == 1 else "generations"
     axes[2].plot(
         generations,
         [record.seconds for record in records],
         marker="o",
         color="tab:brown",
+        label=(
+            f"Total runtime: {_format_duration(total_seconds)} "
+            f"({generation_count} {generation_noun})"
+        ),
     )
+    axes[2].plot(
+        [],
+        [],
+        " ",
+        label=f"Average generation: {_format_duration(total_seconds / len(records))}",
+    )
+    axes[2].legend()
     axes[2].set_ylabel("Seconds")
     axes[2].set_xlabel("Generation")
 
