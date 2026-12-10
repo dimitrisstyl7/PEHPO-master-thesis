@@ -11,8 +11,8 @@ logs/<YYYYMMDD_HHMMSS>/
 
 plots/<YYYYMMDD_HHMMSS>/
 ├── history.json
-├── fig_a_convergence.png
-├── fig_a_convergence.pdf
+├── fig_a_optimization_progress.png
+├── fig_a_optimization_progress.pdf
 ├── fig_b_hyperparameter_evolution.png
 ├── fig_b_hyperparameter_evolution.pdf
 ├── fig_c_hyperparameter_vs_fitness.png
@@ -26,18 +26,18 @@ need logarithmic axes to plotting functions or `save_all`; other genes use linea
 axes. The IDS TabNet runner configures `lr` and `lambda_sparse` as logarithmic.
 That configuration lives in `ids_tabnet.config.IDS_TABNET_LOG_SCALE_GENES`.
 
-## Figure A: Convergence dashboard
+## Figure A: Optimization progress
 
-Purpose: show fitness progress, self-adaptive crossover state, and generation
-runtime.
+Purpose: show fitness progress and generation runtime.
 
 - **Axes:** generation is the shared x-axis. Top panel shows best-so-far fitness,
   population mean, and population worst fitness. Shaded band shows population
-  minimum to maximum. Middle panel shows `eta_c`; bottom panel shows seconds per
-  generation, with total runtime (sum of generation times) in its legend.
+  minimum to maximum. Bottom panel shows seconds per generation. Its legend lists
+  total runtime (sum of generation times, with generation count), average
+  generation time, and the Ray worker count with threads per worker.
 - **Colors and markers:** best-so-far is green, population mean is orange, and
   population worst is red. Circular markers identify measured generations.
-  `eta_c` uses purple, runtime uses brown, and a dashed red vertical line marks
+  runtime uses brown, and a dashed red vertical line marks
   stall stop.
 - **Interpretation:** a rising best-so-far line means the run found better
   fitness. The band shows population spread. A stall marker means the configured
@@ -48,7 +48,9 @@ runtime.
 
 Purpose: show how each search-space gene changes across generations.
 
-- **Axes:** one panel per gene, with generation on x and gene value on y.
+- **Axes:** one panel per gene, with generation on x and gene value on y. The
+  final panel shows the self-adaptive crossover index `eta_c` per generation in
+  purple.
 - **Colors and markers:** blue dots show individual values, orange lines show
   population means, and green lines show the best-fitness individual's value.
   Circular markers identify means and best-individual values.

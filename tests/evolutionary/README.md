@@ -71,7 +71,7 @@ in-memory individuals and a deterministic objective:
 | `test_generation_observer_marks_stall_stop_and_emits_no_later_records` | Verifies the final early-stop snapshot is marked and no later records are emitted.                       |
 | `test_observer_preserves_seeded_result_and_evaluation_count`           | Verifies observation preserves seeded best output and adds no fitness evaluations.                       |
 | `test_generation_records_keep_gene_snapshots`                          | Verifies later individual changes cannot alter stored generation data.                                   |
-| `test_history_json_round_trip`                                         | Verifies records and run metadata survive JSON persistence.                                              |
+| `test_history_json_round_trip`                                         | Verifies records and run metadata (including worker and thread counts) survive JSON persistence.         |
 
 `TrackingCrossover` records child creation, adaptation pairs, and cleanup so
 the odd-offspring regression remains deterministic.

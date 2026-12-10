@@ -696,6 +696,8 @@ class GeneticAlgorithmTests(unittest.TestCase):
             generation_budget=2,
             stall_limit=1,
             search_space=SEARCH_SPACE,
+            worker_count=2,
+            threads_per_worker=3,
         )
         history(
             GenerationRecord(
@@ -718,3 +720,5 @@ class GeneticAlgorithmTests(unittest.TestCase):
         self.assertEqual(loaded.generation_budget, history.generation_budget)
         self.assertEqual(loaded.stall_limit, history.stall_limit)
         self.assertEqual(loaded.search_space, history.search_space)
+        self.assertEqual(loaded.worker_count, 2)
+        self.assertEqual(loaded.threads_per_worker, 3)

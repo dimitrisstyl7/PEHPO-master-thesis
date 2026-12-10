@@ -23,7 +23,7 @@ __pdoc__ = {
 }
 
 FIGURE_FILES = {
-    "convergence": "fig_a_convergence",
+    "optimization_progress": "fig_a_optimization_progress",
     "hyperparameter_evolution": "fig_b_hyperparameter_evolution",
     "hyperparameter_vs_fitness": "fig_c_hyperparameter_vs_fitness",
 }
@@ -129,8 +129,11 @@ def _format_duration(seconds: float) -> str:
     return f"{text} {secs}s".strip()
 
 
-def plot_convergence(history: HistoryRecorder) -> Figure:
-    """Create fitness, crossover-index, and runtime panels by generation.
+def plot_optimization_progress(history: HistoryRecorder) -> Figure:
+    """Create fitness and runtime panels by generation.
+
+    The runtime legend also reports total and average generation time and, when
+    recorded, the Ray worker count and threads per worker.
 
     Args:
         history: Recorded run data with at least one generation.
@@ -139,7 +142,7 @@ def plot_convergence(history: HistoryRecorder) -> Figure:
         Figure rendered by Matplotlib's non-interactive Agg canvas.
     """
     records = _require_records(history)
-    figure, axes = _create_figure(3, 1, width_per_column=10.0, height_per_row=3.0)
+    figure, axes = _create_figure(2, 1, width_per_column=10.0, height_per_row=3.5)
     generations = [record.generation for record in records]
     fitness_values = [
         [individual[2] for individual in record.individuals] for record in records
@@ -180,18 +183,10 @@ def plot_convergence(history: HistoryRecorder) -> Figure:
     axes[0].set_ylabel("Fitness")
     axes[0].legend()
 
-    axes[1].plot(
-        generations,
-        [record.eta_c for record in records],
-        marker="o",
-        color="tab:purple",
-    )
-    axes[1].set_ylabel(r"$\eta_c$")
-
     total_seconds = sum(record.seconds for record in records)
     generation_count = len(records)
     generation_noun = "generation" if generation_count == 1 else "generations"
-    axes[2].plot(
+    axes[1].plot(
         generations,
         [record.seconds for record in records],
         marker="o",
@@ -201,15 +196,26 @@ def plot_convergence(history: HistoryRecorder) -> Figure:
             f"({generation_count} {generation_noun})"
         ),
     )
-    axes[2].plot(
+    axes[1].plot(
         [],
         [],
         " ",
         label=f"Average generation: {_format_duration(total_seconds / len(records))}",
     )
-    axes[2].legend()
-    axes[2].set_ylabel("Seconds")
-    axes[2].set_xlabel("Generation")
+    if history.worker_count is not None and history.threads_per_worker is not None:
+        thread_noun = "thread" if history.threads_per_worker == 1 else "threads"
+        axes[1].plot(
+            [],
+            [],
+            " ",
+            label=(
+                f"Workers: {history.worker_count} "
+                f"({history.threads_per_worker} {thread_noun} each)"
+            ),
+        )
+    axes[1].legend()
+    axes[1].set_ylabel("Seconds")
+    axes[1].set_xlabel("Generation")
 
     for record in records:
         if record.stalled_stop:
@@ -232,6 +238,9 @@ def plot_hyperparameter_evolution(
 ) -> Figure:
     """Create per-gene population and best-individual trajectories.
 
+    The final panel shows the crossover distribution index `eta_c` by
+    generation.
+
     Args:
         history: Recorded run data with at least one generation.
         log_scale_genes: Gene names to display on logarithmic value axes.
@@ -242,7 +251,7 @@ def plot_hyperparameter_evolution(
     records = _require_records(history)
     gene_names = _gene_names(history)
     columns = min(3, len(gene_names))
-    rows = math.ceil(len(gene_names) / columns)
+    rows = math.ceil((len(gene_names) + 1) / columns)
     figure, axes = _create_figure(rows, columns)
     generations = [record.generation for record in records]
 
@@ -291,7 +300,18 @@ def plot_hyperparameter_evolution(
         axis.set_ylabel("Value")
         axis.legend()
 
-    for axis in axes[len(gene_names) :]:
+    eta_axis = axes[len(gene_names)]
+    eta_axis.plot(
+        generations,
+        [record.eta_c for record in records],
+        marker="o",
+        color="tab:purple",
+    )
+    eta_axis.set_title(r"$\eta_c$")
+    eta_axis.set_xlabel("Generation")
+    eta_axis.set_ylabel("Value")
+
+    for axis in axes[len(gene_names) + 1 :]:
         axis.set_visible(False)
     return figure
 
@@ -410,9 +430,9 @@ def save_all(
     output_dir.mkdir(parents=True, exist_ok=True)
 
     _save_figure(
-        plot_convergence(history),
+        plot_optimization_progress(history),
         output_dir,
-        FIGURE_FILES["convergence"],
+        FIGURE_FILES["optimization_progress"],
     )
     _save_figure(
         plot_hyperparameter_evolution(history, log_scale_genes),

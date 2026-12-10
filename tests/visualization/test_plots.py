@@ -7,9 +7,9 @@ from tempfile import TemporaryDirectory
 from evolutionary.history import GenerationRecord, HistoryRecorder
 from evolutionary.individual import GeneDictionary, SearchSpaceEntry
 from visualization.plots import (
-    plot_convergence,
     plot_hyperparameter_evolution,
     plot_hyperparameter_vs_fitness,
+    plot_optimization_progress,
     save_all,
 )
 
@@ -28,6 +28,8 @@ def make_history(
         generation_budget=max(0, len(records) - 1),
         stall_limit=None,
         search_space=SEARCH_SPACE,
+        worker_count=4,
+        threads_per_worker=1,
     )
     for record in records:
         history(record)
@@ -79,7 +81,7 @@ class PlotTests(unittest.TestCase):
             expected_files = {
                 f"{stem}.{extension}"
                 for stem in (
-                    "fig_a_convergence",
+                    "fig_a_optimization_progress",
                     "fig_b_hyperparameter_evolution",
                     "fig_c_hyperparameter_vs_fitness",
                 )
@@ -91,7 +93,7 @@ class PlotTests(unittest.TestCase):
 
     def test_single_generation_history_renders_without_stall_marker(self) -> None:
         """An initial-only history plots without inventing a stop marker."""
-        figure = plot_convergence(make_single_generation_history())
+        figure = plot_optimization_progress(make_single_generation_history())
         try:
             labels = [line.get_label() for line in figure.axes[0].lines]
             self.assertNotIn("Stall stop", labels)
@@ -100,16 +102,21 @@ class PlotTests(unittest.TestCase):
                 [line.get_color() for line in figure.axes[0].lines],
                 ["tab:green", "tab:orange", "tab:red"],
             )
-            self.assertEqual(figure.axes[2].lines[0].get_color(), "tab:brown")
+            self.assertEqual(len(figure.axes), 2)
+            self.assertEqual(figure.axes[1].lines[0].get_color(), "tab:brown")
             self.assertEqual(
-                figure.axes[2].lines[0].get_label(),
-                "Total runtime: 0s (1 generation)",
+                [line.get_label() for line in figure.axes[1].lines],
+                [
+                    "Total runtime: 0s (1 generation)",
+                    "Average generation: 0s",
+                    "Workers: 4 (1 thread each)",
+                ],
             )
         finally:
             figure.clear()
 
-    def test_hyperparameter_lines_match_convergence_colors(self) -> None:
-        """Population mean and best individual match convergence colors."""
+    def test_hyperparameter_lines_match_progress_colors(self) -> None:
+        """Population mean and best individual match Figure A colors."""
         figure = plot_hyperparameter_evolution(make_single_generation_history())
         try:
             self.assertEqual(
@@ -122,8 +129,25 @@ class PlotTests(unittest.TestCase):
         finally:
             figure.clear()
 
+    def test_hyperparameter_evolution_shows_eta_c_after_genes(self) -> None:
+        """Two genes leave the third panel for the crossover index."""
+        history = make_history(
+            [
+                make_record(0, (("a", {"lr": 0.01, "units": 8}, 0.6),)),
+                make_record(1, (("b", {"lr": 0.02, "units": 12}, 0.8),)),
+            ]
+        )
+        figure = plot_hyperparameter_evolution(history)
+        try:
+            eta_axis = figure.axes[2]
+            self.assertEqual(eta_axis.get_title(), r"$\eta_c$")
+            self.assertEqual(list(eta_axis.lines[0].get_ydata()), [2.0, 3.0])
+            self.assertTrue(eta_axis.get_visible())
+        finally:
+            figure.clear()
+
     def test_scatter_deduplicates_repeated_elites_by_id(self) -> None:
-        """An elite seen in several generations appears once in Fig D."""
+        """An elite seen in several generations appears once in Fig C."""
         history = make_history(
             [
                 make_record(

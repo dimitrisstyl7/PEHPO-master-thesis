@@ -41,7 +41,11 @@ class HistoryRecorder:
         generation_budget: int,
         stall_limit: int | None,
         search_space: dict[str, SearchSpaceEntry],
+        worker_count: int | None = None,
+        threads_per_worker: int | None = None,
     ):
+        self.worker_count = worker_count
+        self.threads_per_worker = threads_per_worker
         self.population_size = population_size
         self.generation_budget = generation_budget
         self.stall_limit = stall_limit
@@ -81,6 +85,8 @@ class HistoryRecorder:
             "generation_budget": self.generation_budget,
             "stall_limit": self.stall_limit,
             "search_space": search_space_metadata,
+            "worker_count": self.worker_count,
+            "threads_per_worker": self.threads_per_worker,
         }
         payload = {
             "metadata": metadata,
@@ -115,6 +121,8 @@ class HistoryRecorder:
             generation_budget=metadata["generation_budget"],
             stall_limit=metadata["stall_limit"],
             search_space=search_space,
+            worker_count=metadata.get("worker_count"),
+            threads_per_worker=metadata.get("threads_per_worker"),
         )
         for item in payload["records"]:
             individuals = tuple(

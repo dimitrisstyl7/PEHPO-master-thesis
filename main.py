@@ -58,6 +58,8 @@ def main() -> None:
         generation_budget=MAX_GENERATIONS,
         stall_limit=STALL_GENERATIONS,
         search_space=IDS_TABNET_SEARCH_SPACE,
+        worker_count=WORKER_COUNT,
+        threads_per_worker=THREADS_PER_WORKER,
     )
 
     # Initialize Ray with a specified object store memory limit (5 GB in this case)
