@@ -24,7 +24,7 @@ __pdoc__ = {
 FIGURE_FILES = {
     "convergence": "fig_a_convergence",
     "hyperparameter_evolution": "fig_b_hyperparameter_evolution",
-    "hyperparameter_vs_fitness": "fig_d_hyperparameter_vs_fitness",
+    "hyperparameter_vs_fitness": "fig_c_hyperparameter_vs_fitness",
 }
 
 

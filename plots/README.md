@@ -15,8 +15,8 @@ plots/<YYYYMMDD_HHMMSS>/
 ├── fig_a_convergence.pdf
 ├── fig_b_hyperparameter_evolution.png
 ├── fig_b_hyperparameter_evolution.pdf
-├── fig_d_hyperparameter_vs_fitness.png
-└── fig_d_hyperparameter_vs_fitness.pdf
+├── fig_c_hyperparameter_vs_fitness.png
+└── fig_c_hyperparameter_vs_fitness.pdf
 ```
 
 Generated run directories are ignored by git. This README remains tracked.

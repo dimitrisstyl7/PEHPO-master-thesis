@@ -81,7 +81,7 @@ class PlotTests(unittest.TestCase):
                 for stem in (
                     "fig_a_convergence",
                     "fig_b_hyperparameter_evolution",
-                    "fig_d_hyperparameter_vs_fitness",
+                    "fig_c_hyperparameter_vs_fitness",
                 )
                 for extension in ("png", "pdf")
             }
